@@ -1,0 +1,121 @@
+import { useState } from 'react';
+import { useNavigate, Navigate } from 'react-router-dom';
+import { Eye, EyeOff, Lock, ShieldAlert, User } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { Link } from 'react-router-dom';
+
+export function AdminLoginPage() {
+  const { login, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+
+  if (isAuthenticated) return <Navigate to="/admin" replace />;
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!username.trim() || !password) {
+      setError('Veuillez saisir votre identifiant et mot de passe.');
+      return;
+    }
+    if (login(username, password)) {
+      navigate('/admin');
+    } else {
+      setError('Identifiants incorrects. Veuillez réessayer.');
+    }
+  };
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-ink-deep px-4 py-16">
+      <div className="w-full max-w-md">
+        <div className="text-center">
+          <span className="inline-flex h-16 w-16 items-center justify-center bg-gold font-serif text-2xl text-ink-deep">
+            LC
+          </span>
+          <h1 className="heading-serif mt-6 text-3xl text-ivory">Espace administrateur</h1>
+          <p className="mt-2 text-sm text-ivory/50">LA CHIC STORE — gestion de la boutique</p>
+        </div>
+
+        <form
+          onSubmit={submit}
+          className="mt-10 border border-ivory/10 bg-ink p-8 shadow-2xl"
+          noValidate
+        >
+          <label className="block">
+            <span className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-ivory/60">
+              <User size={13} />
+              Identifiant
+            </span>
+            <input
+              type="text"
+              value={username}
+              onChange={(e) => {
+                setUsername(e.target.value);
+                setError('');
+              }}
+              autoComplete="username"
+              className="w-full border border-ivory/15 bg-ink-deep px-4 py-3 text-sm text-ivory outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/25"
+              placeholder="admin"
+            />
+          </label>
+
+          <label className="mt-5 block">
+            <span className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-ivory/60">
+              <Lock size={13} />
+              Mot de passe
+            </span>
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setError('');
+                }}
+                autoComplete="current-password"
+                className="w-full border border-ivory/15 bg-ink-deep px-4 py-3 pr-12 text-sm text-ivory outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/25"
+                placeholder="••••••••••"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center text-ivory/50 transition hover:text-ivory"
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+          </label>
+
+          {error && (
+            <p className="mt-5 flex items-center gap-2 bg-error/15 px-4 py-3 text-xs font-semibold text-error" role="alert">
+              <ShieldAlert size={14} />
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="mt-7 w-full bg-gold py-3.5 font-display text-sm font-bold uppercase tracking-widest text-ink-deep transition hover:bg-gold-dark hover:text-ivory"
+          >
+            Se connecter
+          </button>
+
+          <p className="mt-6 border-t border-ivory/10 pt-4 text-[11px] leading-relaxed text-ivory/40">
+            Connexion protégée côté navigateur uniquement — adaptée à un prototype, pas à une
+            production sécurisée. Les identifiants se modifient dans le fichier de configuration
+            (src/lib/config.ts).
+          </p>
+        </form>
+
+        <p className="mt-8 text-center">
+          <Link to="/" className="text-[11px] font-semibold uppercase tracking-widest text-ivory/50 transition hover:text-gold">
+            Retour à la boutique
+          </Link>
+        </p>
+      </div>
+    </main>
+  );
+}
