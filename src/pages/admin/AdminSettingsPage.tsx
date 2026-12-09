@@ -3,7 +3,8 @@ import { Download, RotateCcw, Save, Upload } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
 import { useCatalog } from '../../context/CatalogContext';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
-import { imageToExportData, restoreImageFromExport } from '../../lib/imageDB';
+import { imageToExportData, uploadBlob } from '../../lib/imageDB';
+import { errorMessage } from '../../lib/api';
 import type { Category, Product } from '../../lib/types';
 
 interface BackupFile {
@@ -14,22 +15,34 @@ interface BackupFile {
   images: { ref: string; base64: string | null }[];
 }
 
+async function sha256Hex(buf: ArrayBuffer): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 export function AdminSettingsPage() {
-  const { settings, updateSettings, resetSettings } = useSettings();
+  const { draft: settings, updateDraft: updateSettings, resetDraft: resetSettings, saveDraft, isDirty } = useSettings();
   const { products, categories, importCatalog, resetToDemo, logActivity } = useCatalog();
   const [saved, setSaved] = useState(false);
   const [confirmReset, setConfirmReset] = useState<'demo' | 'settings' | null>(null);
   const [importError, setImportError] = useState('');
+  const [importSummary, setImportSummary] = useState('');
+  const [saveMessage, setSaveMessage] = useState('');
   const importRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     document.title = 'Réglages — Admin LA CHIC STORE';
   }, []);
 
-  const save = (e: React.FormEvent) => {
+  const save = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSaveMessage('');
+    const err = await saveDraft();
+    if (err) {
+      setSaveMessage(err);
+      return;
+    }
     setSaved(true);
-    logActivity('Réglages de la boutique mis à jour');
     setTimeout(() => setSaved(false), 2500);
   };
 
@@ -58,41 +71,92 @@ export function AdminSettingsPage() {
     logActivity('Sauvegarde JSON exportée');
   };
 
+  /**
+   * Migration : chaque photo embarquée dans la sauvegarde est envoyée vers le stockage
+   * en ligne, puis le catalogue est importé d'un seul bloc. Si une seule photo échoue,
+   * rien n'est importé.
+   */
   const importJson = async (file: File | undefined) => {
     if (!file) return;
     setImportError('');
+    setImportSummary('');
     try {
-      const text = await file.text();
-      const data = JSON.parse(text) as BackupFile;
-      if (!data || !Array.isArray(data.products) || !Array.isArray(data.categories)) {
-        throw new Error('format');
+      const buf = await file.arrayBuffer();
+      const hash = await sha256Hex(buf);
+      const data = JSON.parse(new TextDecoder().decode(buf)) as Partial<BackupFile>;
+      if (!Array.isArray(data.products) || !Array.isArray(data.categories)) throw new Error('format');
+
+      const embedded = new Map<string, string>();
+      for (const img of data.images ?? []) {
+        if (img?.ref && img.base64) embedded.set(img.ref, img.base64);
       }
-      // Restore embedded images into IndexedDB and remap refs.
-      const refMap = new Map<string, string>();
-      if (Array.isArray(data.images)) {
-        for (const img of data.images) {
-          if (img.ref.startsWith('idb:') && img.base64) {
-            try {
-              const newRef = await restoreImageFromExport(img.ref.slice(4), img.base64);
-              refMap.set(img.ref, newRef);
-            } catch {
-              /* skip broken image */
-            }
-          }
+
+      const problems: string[] = [];
+      const migrated = new Map<string, string>();
+      let uploaded = 0;
+      const migrate = async (ref: string): Promise<string | null> => {
+        if (!ref.startsWith('idb:') && !ref.startsWith('data:')) return ref; // déjà en ligne
+        const known = migrated.get(ref);
+        if (known) return known;
+        const source = ref.startsWith('data:') ? ref : embedded.get(ref);
+        if (!source) {
+          problems.push(`photo absente de la sauvegarde (${ref.slice(0, 24)}…)`);
+          return null;
         }
+        try {
+          const blob = await (await fetch(source)).blob();
+          const url = await uploadBlob(blob);
+          migrated.set(ref, url);
+          uploaded += 1;
+          return url;
+        } catch (err) {
+          problems.push(`transfert échoué : ${errorMessage(err)}`);
+          return null;
+        }
+      };
+
+      const products: Product[] = [];
+      for (const p of data.products as Product[]) {
+        const images: string[] = [];
+        for (const ref of p.images ?? []) {
+          const url = await migrate(ref);
+          if (url) images.push(url);
+          else problems.push(`produit « ${p.name} »`);
+        }
+        products.push({ ...p, images });
       }
-      const mapImages = (list: string[]) =>
-        list.map((r) => (r.startsWith('idb:') && refMap.has(r) ? refMap.get(r)! : r));
-      const mappedProducts = data.products.map((p) => ({ ...p, images: mapImages(p.images ?? []) }));
-      const mappedCategories = data.categories.map((c) => ({
-        ...c,
-        image: c.image && c.image.startsWith('idb:') && refMap.has(c.image) ? refMap.get(c.image) : c.image,
-      }));
-      importCatalog(mappedProducts, mappedCategories);
-    } catch {
-      setImportError('Fichier de sauvegarde invalide ou corrompu. Vérifiez le format JSON.');
+      const categories: Category[] = [];
+      for (const c of data.categories as Category[]) {
+        let image = c.image;
+        if (image) {
+          const url = await migrate(image);
+          if (!url) problems.push(`catégorie « ${c.name} »`);
+          image = url ?? undefined;
+        }
+        categories.push({ ...c, image });
+      }
+
+      if (problems.length > 0) {
+        setImportError(
+          `Import annulé — ${problems.length} problème(s) : ${problems.slice(0, 4).join(' ; ')}${problems.length > 4 ? ' …' : ''}. Aucune donnée n'a été modifiée.`
+        );
+        return;
+      }
+
+      const err = await importCatalog({ products, categories, importHash: hash });
+      if (err) {
+        setImportError(err);
+        return;
+      }
+      setImportSummary(
+        `Import réussi : ${products.length} produit(s), ${categories.length} catégorie(s), ${uploaded} photo(s) transférée(s) vers le stockage en ligne.`
+      );
+    } catch (err) {
+      const invalid = err instanceof SyntaxError || (err instanceof Error && err.message === 'format');
+      setImportError(invalid ? 'Fichier de sauvegarde invalide ou corrompu. Vérifiez le format JSON.' : errorMessage(err));
+    } finally {
+      if (importRef.current) importRef.current.value = '';
     }
-    if (importRef.current) importRef.current.value = '';
   };
 
   return (
@@ -131,6 +195,8 @@ export function AdminSettingsPage() {
             <Save size={16} />
             Enregistrer
           </button>
+          {isDirty && !saved && <span className="text-sm font-semibold text-gold-dark">Modifications non enregistrées</span>}
+          {saveMessage && <span role="alert" className="text-sm font-semibold text-error">{saveMessage}</span>}
           {saved && <span className="text-sm font-semibold text-success">Réglages enregistrés ✓</span>}
         </div>
       </form>
@@ -168,6 +234,11 @@ export function AdminSettingsPage() {
             onChange={(e) => importJson(e.target.files?.[0])}
           />
         </div>
+        {importSummary && (
+          <p role="status" className="border border-success/30 bg-success/10 px-4 py-3 text-xs font-semibold text-success">
+            {importSummary}
+          </p>
+        )}
         {importError && (
           <p className="mt-4 border border-error/30 bg-error/10 px-4 py-3 text-sm font-semibold text-error" role="alert">
             {importError}

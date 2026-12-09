@@ -3,7 +3,7 @@ import { ImagePlus, Pencil, Plus, Tags, Trash2, X } from 'lucide-react';
 import { useCatalog } from '../../context/CatalogContext';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { ImageThumb } from '../../components/admin/ImageThumb';
-import { saveImage, deleteImage } from '../../lib/imageDB';
+import { uploadImage } from '../../lib/imageDB';
 import { slugify } from '../../lib/format';
 import type { Category } from '../../lib/types';
 
@@ -49,7 +49,7 @@ export function AdminCategoriesPage() {
     if (!file.type.startsWith('image/')) return;
     setUploading(true);
     try {
-      const ref = await saveImage(file);
+      const ref = await uploadImage(file);
       setImage(ref);
     } catch {
       setError("Échec de l'upload d'image.");
@@ -59,11 +59,14 @@ export function AdminCategoriesPage() {
     }
   };
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return setError('Le nom de la catégorie est obligatoire.');
-    if (editing) updateCategory(editing.id, { name: name.trim(), slug: slugify(name), image: image ?? undefined });
-    else addCategory({ name: name.trim(), image: image ?? undefined });
+    setError('');
+    const err = editing
+      ? await updateCategory(editing.id, { name: name.trim(), slug: slugify(name), image: image ?? undefined })
+      : await addCategory({ name: name.trim(), image: image ?? undefined });
+    if (err) return setError(err);
     close();
   };
 
@@ -182,10 +185,7 @@ export function AdminCategoriesPage() {
                   {image && (
                     <button
                       type="button"
-                      onClick={async () => {
-                        if (image.startsWith('idb:')) await deleteImage(image);
-                        setImage(null);
-                      }}
+                      onClick={() => setImage(null)}
                       className="text-[11px] font-semibold uppercase tracking-widest text-error underline underline-offset-4"
                     >
                       Retirer

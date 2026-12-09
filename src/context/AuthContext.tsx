@@ -1,45 +1,86 @@
-import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
-import { ADMIN_CONFIG, STORAGE_KEYS } from '../lib/config';
-import { readStorage, removeStorage, writeStorage } from '../lib/storage';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { apiGet, apiPost, errorMessage } from '../lib/api';
 
 /**
- * Authentification côté navigateur uniquement (prototype).
- * Voir src/lib/config.ts pour les limites de sécurité.
+ * Authentification côté serveur uniquement. Le navigateur ne détient qu'un cookie
+ * HttpOnly : aucun mot de passe, aucun secret, aucune vérification locale.
  */
+type Status = 'checking' | 'authenticated' | 'anonymous';
+
+interface SessionResponse {
+  authenticated: boolean;
+  username: string | null;
+  setupRequired: boolean;
+}
+
 interface AuthContextValue {
+  status: Status;
   isAuthenticated: boolean;
-  login: (username: string, password: string) => boolean;
-  logout: () => void;
+  setupRequired: boolean;
+  username: string | null;
+  login: (username: string, password: string) => Promise<string | null>;
+  logout: () => Promise<void>;
+  refresh: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() =>
-    readStorage<boolean>(STORAGE_KEYS.session, false)
-  );
+  const [status, setStatus] = useState<Status>('checking');
+  const [setupRequired, setSetupRequired] = useState(false);
+  const [username, setUsername] = useState<string | null>(null);
 
-  const login = useCallback((username: string, password: string) => {
-    const ok =
-      username.trim().toLowerCase() === ADMIN_CONFIG.username.toLowerCase() &&
-      password === ADMIN_CONFIG.password;
-    if (ok) {
-      setIsAuthenticated(true);
-      writeStorage(STORAGE_KEYS.session, true);
+  const refresh = useCallback(async () => {
+    try {
+      const s = await apiGet<SessionResponse>('/api/auth/session');
+      setSetupRequired(s.setupRequired);
+      setUsername(s.username);
+      setStatus(s.authenticated ? 'authenticated' : 'anonymous');
+    } catch {
+      setStatus('anonymous');
     }
-    return ok;
   }, []);
 
-  const logout = useCallback(() => {
-    setIsAuthenticated(false);
-    removeStorage(STORAGE_KEYS.session);
-  }, []);
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
-  return (
-    <AuthContext.Provider value={{ isAuthenticated, login, logout }}>
-      {children}
-    </AuthContext.Provider>
+  const login = useCallback(
+    async (user: string, password: string): Promise<string | null> => {
+      try {
+        await apiPost('/api/auth/login', { username: user, password });
+        await refresh();
+        return null;
+      } catch (err) {
+        return errorMessage(err);
+      }
+    },
+    [refresh]
   );
+
+  const logout = useCallback(async () => {
+    try {
+      await apiPost('/api/auth/logout');
+    } finally {
+      setStatus('anonymous');
+      setUsername(null);
+    }
+  }, []);
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      status,
+      isAuthenticated: status === 'authenticated',
+      setupRequired,
+      username,
+      login,
+      logout,
+      refresh,
+    }),
+    [status, setupRequired, username, login, logout, refresh]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextValue {

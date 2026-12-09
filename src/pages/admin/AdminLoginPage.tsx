@@ -1,29 +1,41 @@
-import { useState } from 'react';
-import { useNavigate, Navigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Lock, ShieldAlert, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { Link } from 'react-router-dom';
 
 export function AdminLoginPage() {
-  const { login, isAuthenticated } = useAuth();
+  const { status, setupRequired, login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const created = Boolean((location.state as { created?: boolean } | null)?.created);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  if (isAuthenticated) return <Navigate to="/admin" replace />;
+  useEffect(() => {
+    document.title = 'Connexion — Admin LA CHIC STORE';
+  }, []);
 
-  const submit = (e: React.FormEvent) => {
+  if (status === 'checking') return null;
+  if (status === 'authenticated') return <Navigate to="/admin" replace />;
+  if (setupRequired) return <Navigate to="/admin/setup" replace />;
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!username.trim() || !password) {
       setError('Veuillez saisir votre identifiant et mot de passe.');
       return;
     }
-    if (login(username, password)) {
-      navigate('/admin');
+    setBusy(true);
+    const err = await login(username, password);
+    setBusy(false);
+    if (err) {
+      setError(err);
+      setPassword('');
     } else {
-      setError('Identifiants incorrects. Veuillez réessayer.');
+      navigate('/admin');
     }
   };
 
@@ -38,11 +50,13 @@ export function AdminLoginPage() {
           <p className="mt-2 text-sm text-ivory/50">LA CHIC STORE — gestion de la boutique</p>
         </div>
 
-        <form
-          onSubmit={submit}
-          className="mt-10 border border-ivory/10 bg-ink p-8 shadow-2xl"
-          noValidate
-        >
+        {created && (
+          <p role="status" className="mt-8 border border-gold/40 bg-gold/10 px-4 py-3 text-xs font-semibold text-gold">
+            Compte administrateur créé. Connectez-vous avec vos identifiants.
+          </p>
+        )}
+
+        <form onSubmit={submit} className="mt-10 border border-ivory/10 bg-ink p-8 shadow-2xl" noValidate>
           <label className="block">
             <span className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-ivory/60">
               <User size={13} />
@@ -57,7 +71,6 @@ export function AdminLoginPage() {
               }}
               autoComplete="username"
               className="w-full border border-ivory/15 bg-ink-deep px-4 py-3 text-sm text-ivory outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/25"
-              placeholder="admin"
             />
           </label>
 
@@ -98,15 +111,14 @@ export function AdminLoginPage() {
 
           <button
             type="submit"
-            className="mt-7 w-full bg-gold py-3.5 font-display text-sm font-bold uppercase tracking-widest text-ink-deep transition hover:bg-gold-dark hover:text-ivory"
+            disabled={busy}
+            className="mt-7 w-full bg-gold py-3.5 font-display text-sm font-bold uppercase tracking-widest text-ink-deep transition hover:bg-gold-dark hover:text-ivory disabled:opacity-60"
           >
-            Se connecter
+            {busy ? 'Connexion…' : 'Se connecter'}
           </button>
 
           <p className="mt-6 border-t border-ivory/10 pt-4 text-[11px] leading-relaxed text-ivory/40">
-            Connexion protégée côté navigateur uniquement — adaptée à un prototype, pas à une
-            production sécurisée. Les identifiants se modifient dans le fichier de configuration
-            (src/lib/config.ts).
+            Vérification faite sur le serveur. Après cinq tentatives échouées, l'accès est temporairement bloqué.
           </p>
         </form>
 

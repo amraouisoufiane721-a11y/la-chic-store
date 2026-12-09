@@ -13,6 +13,9 @@ import { AdminLayout } from './pages/admin/AdminLayout';
 const AdminLoginPage = lazy(() =>
   import('./pages/admin/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage }))
 );
+const AdminSetupPage = lazy(() =>
+  import('./pages/admin/AdminSetupPage').then((m) => ({ default: m.AdminSetupPage }))
+);
 const AdminDashboardPage = lazy(() =>
   import('./pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
 );
@@ -77,6 +80,7 @@ export default function App() {
       <ScrollToTop />
       <Routes>
         <Route path="/admin/login" element={<Suspense fallback={null}><AdminLoginPage /></Suspense>} />
+        <Route path="/admin/setup" element={<Suspense fallback={null}><AdminSetupPage /></Suspense>} />
         <Route path="/admin" element={<Suspense fallback={null}><AdminLayout /></Suspense>}>
           <Route index element={<Suspense fallback={null}><AdminDashboardPage /></Suspense>} />
           <Route path="produits" element={<Suspense fallback={null}><AdminProductsPage /></Suspense>} />

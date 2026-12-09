@@ -15,8 +15,8 @@ export function AdminNav() {
   const { settings } = useSettings();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/admin/login');
   };
 

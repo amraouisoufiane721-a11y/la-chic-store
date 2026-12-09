@@ -1,27 +1,8 @@
 /**
- * LA CHIC STORE — Configuration centrale
- * ----------------------------------------
- * MODIFIER LE MOT DE PASSE ADMIN ICI.
- * C'est le seul fichier à changer pour mettre à jour les identifiants.
- *
- * IMPORTANT — SÉCURITÉ :
- * Cette authentification fonctionne entièrement dans le navigateur
- * (localStorage). C'est adapté à un prototype / une démo, PAS à une
- * véritable protection en production : toute personne techniquement
- * compétente peut contourner une protection côté navigateur.
- * Pour un site en production, prévoir une vraie authentification serveur.
- *
- * PERSISTANCE :
- * Les données (produits, catégories, réglages) sont enregistrées dans le
- * navigateur (localStorage / IndexedDB). Elles sont propres à CHAQUE
- * navigateur et CHAQUE appareil : une modification faite ici n'apparaît
- * pas automatiquement chez d'autres visiteurs ou sur un autre appareil.
- * Utilisez l'export/import JSON dans l'admin pour transférer le catalogue.
+ * LA CHIC STORE — Configuration publique (aucun secret ici).
+ * Les identifiants administrateur sont créés après déploiement via /admin/setup
+ * et stockés côté serveur, jamais dans ce fichier.
  */
-export const ADMIN_CONFIG = {
-  username: 'admin',
-  password: 'ChicStore@2026',
-};
 
 export const BRAND = {
   name: 'LA CHIC STORE',

@@ -5,7 +5,7 @@ import { ArrowLeft, ImagePlus, Save, Star, Trash2 } from 'lucide-react';
 import { useCatalog } from '../../context/CatalogContext';
 import { ImageThumb } from '../../components/admin/ImageThumb';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
-import { saveImage, deleteImage } from '../../lib/imageDB';
+import { uploadImage } from '../../lib/imageDB';
 import { slugify } from '../../lib/format';
 
 interface FormState {
@@ -45,10 +45,10 @@ export function AdminProductFormPage() {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [images, setImages] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [confirmClose, setConfirmClose] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const originalImages = useRef<string[]>([]);
 
   useEffect(() => {
     document.title = editing ? `Modifier : ${editing.name} — Admin` : 'Nouveau produit — Admin';
@@ -70,7 +70,6 @@ export function AdminProductFormPage() {
         published: editing.published,
       });
       setImages(editing.images);
-      originalImages.current = [...editing.images];
     } else if (categories.length > 0) {
       setForm((f) => ({ ...f, categoryId: f.categoryId || categories[0].id }));
     }
@@ -83,7 +82,7 @@ export function AdminProductFormPage() {
       const refs: string[] = [];
       for (const file of Array.from(files)) {
         if (!file.type.startsWith('image/')) continue;
-        refs.push(await saveImage(file));
+        refs.push(await uploadImage(file));
       }
       setImages((prev) => [...prev, ...refs]);
     } catch {
@@ -94,12 +93,11 @@ export function AdminProductFormPage() {
     }
   };
 
-  const removeImage = async (ref: string) => {
+  // Retirer une photo ne la supprime pas du stockage tout de suite : le serveur
+  // nettoie les photos orphelines au moment de l'enregistrement.
+  const removeImage = (ref: string) => {
     if (window.confirm('Retirer cette image du produit ?')) {
       setImages((prev) => prev.filter((r) => r !== ref));
-      if (ref.startsWith('idb:') && !originalImages.current.includes(ref)) {
-        await deleteImage(ref);
-      }
     }
   };
 
@@ -107,7 +105,7 @@ export function AdminProductFormPage() {
     setImages((prev) => [ref, ...prev.filter((r) => r !== ref)]);
   };
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) return setError('Le nom du produit est obligatoire.');
     const price = Number(form.price);
@@ -135,13 +133,15 @@ export function AdminProductFormPage() {
       slug: slugify(form.name),
     };
 
-    if (editing) {
-      updateProduct(editing.id, payload);
-      navigate('/admin/produits');
-    } else {
-      addProduct(payload);
-      navigate('/admin/produits');
+    setError('');
+    setSaving(true);
+    const err = editing ? await updateProduct(editing.id, payload) : await addProduct(payload);
+    setSaving(false);
+    if (err) {
+      setError(err);
+      return;
     }
+    navigate('/admin/produits');
   };
 
   const closeCheck = () => {
@@ -292,10 +292,11 @@ export function AdminProductFormPage() {
         <div className="flex flex-wrap gap-3">
           <button
             type="submit"
+            disabled={saving}
             className="flex items-center gap-2 bg-ink px-8 py-3.5 font-display text-sm font-bold uppercase tracking-widest text-ivory transition hover:bg-ink-soft"
           >
             <Save size={16} />
-            {editing ? 'Enregistrer les modifications' : 'Créer le produit'}
+            {saving ? 'Enregistrement…' : editing ? 'Enregistrer les modifications' : 'Créer le produit'}
           </button>
           <button
             type="button"

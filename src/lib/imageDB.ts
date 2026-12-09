@@ -1,7 +1,12 @@
 /**
+ * Images produits : l'envoi se fait désormais vers Vercel Blob (voir uploadImage).
+ * Le stockage IndexedDB reste lu pour compatibilité avec d'anciennes sauvegardes.
+ *
  * IndexedDB image store — uploaded product images are stored as Blobs so
  * the catalog survives page reloads without any external service.
  */
+import { apiUpload } from './api';
+
 const DB_NAME = 'lachicstore-images';
 const DB_VERSION = 1;
 const STORE = 'images';
@@ -104,7 +109,7 @@ function blobToBase64(blob: Blob): Promise<string> {
 }
 
 /** Downscale + compress uploaded images so storage and pages stay fast. */
-async function compressImage(file: File, maxSize = 1200, quality = 0.82): Promise<Blob> {
+export async function compressImage(file: File, maxSize = 1200, quality = 0.82): Promise<Blob> {
   if (file.type === 'image/svg+xml') return file;
   try {
     const bitmap = await createImageBitmap(file);
@@ -125,4 +130,16 @@ async function compressImage(file: File, maxSize = 1200, quality = 0.82): Promis
   } catch {
     return file;
   }
+}
+
+/** Compresse puis téléverse une photo vers le stockage en ligne. Renvoie son URL publique. */
+export async function uploadImage(file: File): Promise<string> {
+  const blob = await compressImage(file);
+  return uploadBlob(blob);
+}
+
+/** Téléverse un fichier image tel quel (utilisé par la migration). */
+export async function uploadBlob(blob: Blob): Promise<string> {
+  const data = await apiUpload<{ url: string }>('/api/admin/upload', blob);
+  return data.url;
 }
