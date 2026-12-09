@@ -8,7 +8,9 @@ export default async function handler(req: ApiRequest, res: ServerResponse) {
   try {
     const { doc } = await readCatalog(false);
     sendJson(res, 200, publicView(doc), {
-      'Cache-Control': 'public, s-maxage=15, stale-while-revalidate=60',
+      // max-age=0 : le navigateur revalide à chaque visite (sinon il réutilise l'ancien catalogue).
+      // s-maxage : le CDN Vercel garde la réponse 15 s pour limiter les appels de fonction.
+      'Cache-Control': 'public, max-age=0, s-maxage=15, stale-while-revalidate=60',
     });
   } catch (err) {
     handleError(res, err);
