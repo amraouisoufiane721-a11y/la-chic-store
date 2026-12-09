@@ -118,7 +118,9 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 
   const reload = useCallback(async () => {
     try {
-      const data = await apiGet<CatalogDocument>('/api/catalog');
+      // Les pages admin lisent la version fraîche (non mise en cache) ; les visiteurs lisent la version publique mise en cache.
+      const inAdmin = typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+      const data = await apiGet<CatalogDocument>(inAdmin ? '/api/admin/catalog' : '/api/catalog');
       applyDoc(data);
       setLoadError(null);
     } catch (err) {
