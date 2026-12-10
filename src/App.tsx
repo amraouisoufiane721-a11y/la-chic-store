@@ -79,6 +79,7 @@ export default function App() {
         <Route path="/admin/login" element={<Suspense fallback={null}><AdminLoginPage /></Suspense>} />
         <Route path="/admin" element={<Suspense fallback={null}><AdminLayout /></Suspense>}>
           <Route index element={<Suspense fallback={null}><AdminDashboardPage /></Suspense>} />
+          <Route path="dashboard" element={<Suspense fallback={null}><AdminDashboardPage /></Suspense>} />
           <Route path="produits" element={<Suspense fallback={null}><AdminProductsPage /></Suspense>} />
           <Route path="produits/nouveau" element={<Suspense fallback={null}><AdminProductFormPage /></Suspense>} />
           <Route path="produits/:id/edit" element={<Suspense fallback={null}><AdminProductFormPage /></Suspense>} />
