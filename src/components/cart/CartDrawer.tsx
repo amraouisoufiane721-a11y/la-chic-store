@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useSettings } from '../../context/SettingsContext';
 import { buildOrderMessage, formatPrice, openWhatsApp } from '../../lib/format';
+import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { Img } from '../ui/Img';
 import { Button } from '../ui/Button';
 
@@ -15,13 +16,43 @@ export function CartDrawer() {
   const [form, setForm] = useState({ name: '', phone: '', city: '', address: '', note: '' });
   const [error, setError] = useState('');
 
-  const submitOrder = () => {
+  const submitOrder = async () => {
     if (!form.name.trim() || !form.phone.trim() || !form.city.trim() || !form.address.trim()) {
       setError('Merci de remplir votre nom, téléphone, ville et adresse.');
       return;
     }
     setError('');
     const message = buildOrderMessage(items, form, settings.storeName);
+    // Record the order in Supabase (guest insert allowed by RLS); WhatsApp stays the confirmation channel.
+    if (isSupabaseConfigured) {
+      const { data: order, error: orderError } = await supabase
+        .from('orders')
+        .insert({
+          customer_name: form.name.trim(),
+          phone: form.phone.trim(),
+          city: form.city.trim(),
+          address: form.address.trim(),
+          note: form.note.trim() || null,
+          total: subtotal,
+          status: 'pending',
+        })
+        .select('id')
+        .maybeSingle();
+      if (!orderError && order) {
+        await supabase.from('order_items').insert(
+          items.map((i) => ({
+            order_id: order.id,
+            product_name: i.name,
+            size: i.size || null,
+            color: i.color || null,
+            quantity: i.quantity,
+            unit_price: i.price,
+          }))
+        );
+      } else if (orderError) {
+        console.warn('[LA CHIC STORE] Commande non enregistrée :', orderError.message);
+      }
+    }
     openWhatsApp(settings.whatsappNumber, message);
     clearCart();
     setCheckout(false);

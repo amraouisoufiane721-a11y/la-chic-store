@@ -1,45 +1,78 @@
-import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
-import { ADMIN_CONFIG, STORAGE_KEYS } from '../lib/config';
-import { readStorage, removeStorage, writeStorage } from '../lib/storage';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 /**
- * Authentification côté navigateur uniquement (prototype).
- * Voir src/lib/config.ts pour les limites de sécurité.
+ * Authentification admin via Supabase Auth (email / mot de passe).
+ * Si Supabase n'est pas configuré, bascule sur le mode local
+ * (prototype — voir src/lib/config.ts pour les limites).
  */
 interface AuthContextValue {
   isAuthenticated: boolean;
-  login: (username: string, password: string) => boolean;
-  logout: () => void;
+  isSupabaseAuth: boolean;
+  login: (emailOrUsername: string, password: string) => Promise<string | null>;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() =>
-    readStorage<boolean>(STORAGE_KEYS.session, false)
+  const [session, setSession] = useState<Session | null>(null);
+  const [localAuth, setLocalAuth] = useState(false);
+  const [ready, setReady] = useState(!isSupabaseConfigured);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setSession(data.session))
+      .finally(() => setReady(true));
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const login = useCallback(
+    async (emailOrUsername: string, password: string): Promise<string | null> => {
+      if (!isSupabaseConfigured) {
+        // Fallback local (prototype uniquement)
+        const { ADMIN_CONFIG } = await import('../lib/config');
+        const ok =
+          emailOrUsername.trim().toLowerCase() === ADMIN_CONFIG.username.toLowerCase() &&
+          password === ADMIN_CONFIG.password;
+        if (ok) setLocalAuth(true);
+        return ok ? null : 'Identifiants incorrects. Veuillez réessayer.';
+      }
+      const { error } = await supabase.auth.signInWithPassword({
+        email: emailOrUsername.trim(),
+        password,
+      });
+      return error ? 'Connexion impossible : vérifiez votre email et mot de passe.' : null;
+    },
+    []
   );
 
-  const login = useCallback((username: string, password: string) => {
-    const ok =
-      username.trim().toLowerCase() === ADMIN_CONFIG.username.toLowerCase() &&
-      password === ADMIN_CONFIG.password;
-    if (ok) {
-      setIsAuthenticated(true);
-      writeStorage(STORAGE_KEYS.session, true);
+  const logout = useCallback(async () => {
+    if (isSupabaseConfigured) {
+      await supabase.auth.signOut();
     }
-    return ok;
+    setLocalAuth(false);
   }, []);
 
-  const logout = useCallback(() => {
-    setIsAuthenticated(false);
-    removeStorage(STORAGE_KEYS.session);
-  }, []);
+  const value: AuthContextValue = {
+    isAuthenticated: Boolean(session) || localAuth,
+    isSupabaseAuth: isSupabaseConfigured,
+    login,
+    logout,
+  };
 
-  return (
-    <AuthContext.Provider value={{ isAuthenticated, login, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  // Évite un flash de redirection au chargement pendant la restauration de session.
+  if (!ready) return null;
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextValue {

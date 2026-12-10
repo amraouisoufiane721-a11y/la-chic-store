@@ -5,26 +5,27 @@ import { useAuth } from '../../context/AuthContext';
 import { Link } from 'react-router-dom';
 
 export function AdminLoginPage() {
-  const { login, isAuthenticated } = useAuth();
+  const { login, isAuthenticated, isSupabaseAuth } = useAuth();
   const navigate = useNavigate();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
   if (isAuthenticated) return <Navigate to="/admin" replace />;
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!username.trim() || !password) {
       setError('Veuillez saisir votre identifiant et mot de passe.');
       return;
     }
-    if (login(username, password)) {
-      navigate('/admin');
-    } else {
-      setError('Identifiants incorrects. Veuillez réessayer.');
-    }
+    setBusy(true);
+    const failure = await login(username, password);
+    setBusy(false);
+    if (failure) setError(failure);
+    else navigate('/admin');
   };
 
   return (
@@ -46,10 +47,10 @@ export function AdminLoginPage() {
           <label className="block">
             <span className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-ivory/60">
               <User size={13} />
-              Identifiant
+              {isSupabaseAuth ? 'Email' : 'Identifiant'}
             </span>
             <input
-              type="text"
+              type={isSupabaseAuth ? 'email' : 'text'}
               value={username}
               onChange={(e) => {
                 setUsername(e.target.value);
@@ -57,7 +58,7 @@ export function AdminLoginPage() {
               }}
               autoComplete="username"
               className="w-full border border-ivory/15 bg-ink-deep px-4 py-3 text-sm text-ivory outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/25"
-              placeholder="admin"
+              placeholder={isSupabaseAuth ? 'vous@exemple.com' : 'admin'}
             />
           </label>
 
@@ -98,15 +99,16 @@ export function AdminLoginPage() {
 
           <button
             type="submit"
-            className="mt-7 w-full bg-gold py-3.5 font-display text-sm font-bold uppercase tracking-widest text-ink-deep transition hover:bg-gold-dark hover:text-ivory"
+            disabled={busy}
+            className="mt-7 w-full bg-gold py-3.5 font-display text-sm font-bold uppercase tracking-widest text-ink-deep transition hover:bg-gold-dark hover:text-ivory disabled:opacity-50"
           >
-            Se connecter
+            {busy ? 'Connexion...' : 'Se connecter'}
           </button>
 
           <p className="mt-6 border-t border-ivory/10 pt-4 text-[11px] leading-relaxed text-ivory/40">
-            Connexion protégée côté navigateur uniquement — adaptée à un prototype, pas à une
-            production sécurisée. Les identifiants se modifient dans le fichier de configuration
-            (src/lib/config.ts).
+            {isSupabaseAuth
+              ? 'Connexion sécurisée via Supabase Auth. Utilisez le compte administrateur créé dans le tableau de bord Supabase.'
+              : 'Mode local (prototype) : connexion protégée côté navigateur uniquement. Les identifiants se modifient dans src/lib/config.ts.'}
           </p>
         </form>
 

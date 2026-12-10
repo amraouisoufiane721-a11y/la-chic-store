@@ -7,6 +7,7 @@ import { ImageThumb } from '../../components/admin/ImageThumb';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { saveImage, deleteImage } from '../../lib/imageDB';
 import { slugify } from '../../lib/format';
+import { isSupabaseConfigured, supabase, PRODUCT_IMAGES_BUCKET } from '../../lib/supabase';
 
 interface FormState {
   name: string;
@@ -83,7 +84,18 @@ export function AdminProductFormPage() {
       const refs: string[] = [];
       for (const file of Array.from(files)) {
         if (!file.type.startsWith('image/')) continue;
-        refs.push(await saveImage(file));
+        if (isSupabaseConfigured) {
+          const ext = file.name.split('.').pop() || 'jpg';
+          const path = `products/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+          const { error } = await supabase.storage
+            .from(PRODUCT_IMAGES_BUCKET)
+            .upload(path, file, { upsert: false });
+          if (error) throw error;
+          const { data } = supabase.storage.from(PRODUCT_IMAGES_BUCKET).getPublicUrl(path);
+          refs.push(data.publicUrl);
+        } else {
+          refs.push(await saveImage(file));
+        }
       }
       setImages((prev) => [...prev, ...refs]);
     } catch {
@@ -99,6 +111,9 @@ export function AdminProductFormPage() {
       setImages((prev) => prev.filter((r) => r !== ref));
       if (ref.startsWith('idb:') && !originalImages.current.includes(ref)) {
         await deleteImage(ref);
+      } else if (isSupabaseConfigured && ref.includes(`/storage/v1/object/public/${PRODUCT_IMAGES_BUCKET}/`)) {
+        const path = ref.split(`/storage/v1/object/public/${PRODUCT_IMAGES_BUCKET}/`)[1];
+        if (path) void supabase.storage.from(PRODUCT_IMAGES_BUCKET).remove([path]);
       }
     }
   };
