@@ -1,5 +1,5 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { ExternalLink, LogOut, LayoutDashboard, Package, Tags, Settings } from 'lucide-react';
+import { ExternalLink, LogOut, LayoutDashboard, Package, Tags, Settings, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useSettings } from '../../context/SettingsContext';
 
@@ -11,7 +11,7 @@ const LINKS = [
 ];
 
 export function AdminNav() {
-  const { logout } = useAuth();
+  const { logout, isOwner } = useAuth();
   const { settings } = useSettings();
   const navigate = useNavigate();
 
@@ -34,7 +34,10 @@ export function AdminNav() {
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Navigation admin">
-          {LINKS.map(({ to, label, icon: Icon, end }) => (
+          {[
+            ...LINKS,
+            ...(isOwner ? [{ to: '/admin/roles', label: 'Accès', icon: ShieldCheck, end: false }] : []),
+          ].map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}

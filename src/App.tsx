@@ -28,6 +28,9 @@ const AdminCategoriesPage = lazy(() =>
 const AdminSettingsPage = lazy(() =>
   import('./pages/admin/AdminSettingsPage').then((m) => ({ default: m.AdminSettingsPage }))
 );
+const AdminRolesPage = lazy(() =>
+  import('./pages/admin/AdminRolesPage').then((m) => ({ default: m.AdminRolesPage }))
+);
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -85,6 +88,7 @@ export default function App() {
           <Route path="produits/:id/edit" element={<Suspense fallback={null}><AdminProductFormPage /></Suspense>} />
           <Route path="categories" element={<Suspense fallback={null}><AdminCategoriesPage /></Suspense>} />
           <Route path="reglages" element={<Suspense fallback={null}><AdminSettingsPage /></Suspense>} />
+          <Route path="roles" element={<Suspense fallback={null}><AdminRolesPage /></Suspense>} />
         </Route>
         <Route path="*" element={<StoreShell />} />
       </Routes>
