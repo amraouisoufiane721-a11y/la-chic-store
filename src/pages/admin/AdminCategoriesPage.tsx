@@ -4,6 +4,7 @@ import { useCatalog } from '../../context/CatalogContext';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { ImageThumb } from '../../components/admin/ImageThumb';
 import { saveImage, deleteImage } from '../../lib/imageDB';
+import { isSupabaseConfigured, supabase, PRODUCT_IMAGES_BUCKET } from '../../lib/supabase';
 import { slugify } from '../../lib/format';
 import type { Category } from '../../lib/types';
 
@@ -49,8 +50,18 @@ export function AdminCategoriesPage() {
     if (!file.type.startsWith('image/')) return;
     setUploading(true);
     try {
-      const ref = await saveImage(file);
-      setImage(ref);
+      if (isSupabaseConfigured) {
+        const ext = file.name.split('.').pop() || 'jpg';
+        const path = `categories/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const { error: upError } = await supabase.storage
+          .from(PRODUCT_IMAGES_BUCKET)
+          .upload(path, file, { upsert: false });
+        if (upError) throw upError;
+        const { data } = supabase.storage.from(PRODUCT_IMAGES_BUCKET).getPublicUrl(path);
+        setImage(data.publicUrl);
+      } else {
+        setImage(await saveImage(file));
+      }
     } catch {
       setError("Échec de l'upload d'image.");
     } finally {
