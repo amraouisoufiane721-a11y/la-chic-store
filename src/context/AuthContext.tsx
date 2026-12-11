@@ -40,6 +40,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!isSupabaseConfigured) {
         // Fallback local (prototype uniquement)
         const { ADMIN_CONFIG } = await import('../lib/config');
+        if (!ADMIN_CONFIG.password) {
+          return 'Mode local : définissez VITE_LOCAL_ADMIN_PASSWORD (voir .env.local).';
+        }
         const ok =
           emailOrUsername.trim().toLowerCase() === ADMIN_CONFIG.username.toLowerCase() &&
           password === ADMIN_CONFIG.password;

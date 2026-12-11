@@ -5,6 +5,7 @@ import { useCatalog } from '../../context/CatalogContext';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { imageToExportData, restoreImageFromExport } from '../../lib/imageDB';
 import type { Category, Product } from '../../lib/types';
+import { isSupabaseConfigured } from '../../lib/supabase';
 
 interface BackupFile {
   version: 1;
@@ -223,7 +224,9 @@ export function AdminSettingsPage() {
         title={confirmReset === 'demo' ? 'Réinitialiser le catalogue ?' : 'Réinitialiser les réglages ?'}
         message={
           confirmReset === 'demo'
-            ? 'Tous vos produits et catégories actuels seront remplacés par le catalogue de démonstration. Cette action est irréversible.'
+            ? isSupabaseConfigured
+              ? 'Avec la base de données, cette action est désactivée : aucune donnée ne sera modifiée. Pour restaurer, importez une sauvegarde JSON.'
+              : 'Tous vos produits et catégories actuels seront remplacés par le catalogue de démonstration. Cette action est irréversible.'
             : 'Les informations de la boutique (nom, WhatsApp, réseaux...) reviendront aux valeurs d\'origine.'
         }
         confirmLabel="Réinitialiser"

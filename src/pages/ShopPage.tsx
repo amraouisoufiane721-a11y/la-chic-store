@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useCatalog } from '../context/CatalogContext';
+import { CatalogStatus } from '../components/ui/CatalogStatus';
 import { ProductCard } from '../components/ui/ProductCard';
 import { effectivePrice } from '../lib/format';
 type SortKey = 'newest' | 'price-asc' | 'price-desc' | 'name';
@@ -14,7 +15,7 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
 ];
 
 export function ShopPage() {
-  const { products, categories } = useCatalog();
+  const { products, categories, isSeeding, catalogError } = useCatalog();
   const [searchParams, setSearchParams] = useSearchParams();
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortKey>('newest');
@@ -153,7 +154,8 @@ export function ShopPage() {
       {/* Grid */}
       <section className="py-12 md:py-16">
         <div className="container-lux">
-          {filtered.length === 0 ? (
+          <CatalogStatus />
+          {filtered.length === 0 && !isSeeding && !catalogError ? (
             <div className="flex flex-col items-center gap-4 py-24 text-center">
               <Search size={36} className="text-beige-dark" />
               <p className="heading-serif text-2xl text-ink">Aucun produit trouvé</p>

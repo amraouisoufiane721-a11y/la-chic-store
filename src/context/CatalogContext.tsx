@@ -20,6 +20,8 @@ export type OpResult<T = undefined> = { ok: true; data?: T } | { ok: false; erro
 export interface MigrationReport {
   products: number;
   categories: number;
+  skippedProducts: number;
+  skippedCategories: number;
   unlinkedProducts: number;
 }
 
@@ -167,17 +169,21 @@ async function migrateCatalog(
   const prodSlugs = products.map((p) => p.slug);
   if (new Set(prodSlugs).size !== prodSlugs.length) return fail('Deux produits ont le même slug.');
 
-  const { data: savedCats, error: catError } = await supabase
+  // Insertion seulement : les lignes existantes (même slug) ne sont jamais écrasées ni supprimées.
+  const { data: insertedCats, error: catError } = await supabase
     .from('categories')
     .upsert(
       categories.map((c) => ({ name: c.name, slug: c.slug, image_url: c.image ?? null })),
-      { onConflict: 'slug' }
+      { onConflict: 'slug', ignoreDuplicates: true }
     )
     .select('id, slug');
-  if (catError || !savedCats) return fail(dbError(catError));
+  if (catError || !insertedCats) return fail(dbError(catError));
+
+  const { data: allCats, error: allCatsError } = await supabase.from('categories').select('id, slug');
+  if (allCatsError || !allCats) return fail(dbError(allCatsError));
 
   const slugToId = new Map<string, string>(
-    (savedCats as { id: string; slug: string }[]).map((r) => [r.slug, r.id])
+    (allCats as { id: string; slug: string }[]).map((r) => [r.slug, r.id])
   );
   const localIdToSlug = new Map(categories.map((c) => [c.id, c.slug]));
   let unlinkedProducts = 0;
@@ -203,14 +209,21 @@ async function migrateCatalog(
     };
   });
 
-  const { error: prodError } = await supabase
+  const { data: insertedProds, error: prodError } = await supabase
     .from('products')
-    .upsert(prodRows, { onConflict: 'slug' });
-  if (prodError) return fail(dbError(prodError));
+    .upsert(prodRows, { onConflict: 'slug', ignoreDuplicates: true })
+    .select('slug');
+  if (prodError || !insertedProds) return fail(dbError(prodError));
 
   return {
     ok: true,
-    data: { products: prodRows.length, categories: savedCats.length, unlinkedProducts },
+    data: {
+      products: insertedProds.length,
+      categories: insertedCats.length,
+      skippedProducts: prodRows.length - insertedProds.length,
+      skippedCategories: categories.length - insertedCats.length,
+      unlinkedProducts,
+    },
   };
 }
 
@@ -231,7 +244,10 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 
   // Supabase = source de vérité. Aucun repli sur les données de démonstration.
   useEffect(() => {
-    if (!isSupabaseConfigured) return;
+    if (!isSupabaseConfigured) {
+      setIsSeeding(false);
+      return;
+    }
     fetchCatalog().then((res) => {
       if (res.ok && res.data) {
         setProducts(res.data.products);
@@ -266,7 +282,6 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       }));
       setActivity(demo);
     }
-    setIsSeeding(false);
   }, []);
 
   const logActivity = useCallback((label: string) => {
@@ -503,7 +518,10 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         setProducts(sortByCreatedDesc(importedProducts));
         setCategories(importedCategories);
         logActivity('Catalogue importé depuis une sauvegarde JSON');
-        return { ok: true, data: { products: importedProducts.length, categories: importedCategories.length, unlinkedProducts: 0 } };
+        return {
+          ok: true,
+          data: { products: importedProducts.length, categories: importedCategories.length, skippedProducts: 0, skippedCategories: 0, unlinkedProducts: 0 },
+        };
       }
       const migrated = await migrateCatalog(importedProducts, importedCategories);
       if (!migrated.ok) return migrated;
@@ -512,7 +530,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       setProducts(reloaded.data!.products);
       setCategories(reloaded.data!.categories);
       logActivity(
-        `Catalogue importé vers la base : ${migrated.data!.products} produits, ${migrated.data!.categories} catégories`
+        `Catalogue importé vers la base : ${migrated.data!.products} produits ajoutés, ${migrated.data!.skippedProducts} existants conservés`
       );
       return migrated;
     },
@@ -524,16 +542,15 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       setProducts(SEED_PRODUCTS);
       setCategories(SEED_CATEGORIES);
       logActivity('Catalogue réinitialisé avec les produits de démonstration');
-      return { ok: true, data: { products: SEED_PRODUCTS.length, categories: SEED_CATEGORIES.length, unlinkedProducts: 0 } };
+      return {
+        ok: true,
+        data: { products: SEED_PRODUCTS.length, categories: SEED_CATEGORIES.length, skippedProducts: 0, skippedCategories: 0, unlinkedProducts: 0 },
+      };
     }
-    const migrated = await migrateCatalog(SEED_PRODUCTS, SEED_CATEGORIES);
-    if (!migrated.ok) return migrated;
-    const reloaded = await fetchCatalog();
-    if (!reloaded.ok) return fail(reloaded.error);
-    setProducts(reloaded.data!.products);
-    setCategories(reloaded.data!.categories);
-    logActivity('Catalogue réinitialisé avec les produits de démonstration');
-    return migrated;
+    // En mode base, la réinitialisation n'écrase ni ne supprime rien.
+    return fail(
+      'Réinitialisation indisponible avec la base de données : aucune donnée n’a été modifiée. Pour restaurer, importez une sauvegarde JSON.'
+    );
   }, [logActivity]);
 
   const value = useMemo<CatalogContextValue>(

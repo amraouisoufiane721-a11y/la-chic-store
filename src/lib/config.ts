@@ -1,26 +1,18 @@
 /**
  * LA CHIC STORE — Configuration centrale
  * ----------------------------------------
- * MODIFIER LE MOT DE PASSE ADMIN ICI.
- * C'est le seul fichier à changer pour mettre à jour les identifiants.
- *
- * IMPORTANT — SÉCURITÉ :
- * Cette authentification fonctionne entièrement dans le navigateur
- * (localStorage). C'est adapté à un prototype / une démo, PAS à une
- * véritable protection en production : toute personne techniquement
- * compétente peut contourner une protection côté navigateur.
- * Pour un site en production, prévoir une vraie authentification serveur.
+ * Identifiants admin du MODE LOCAL uniquement (sans Supabase).
+ * Le mot de passe n'est PAS écrit dans le code : il vient de la variable
+ * d'environnement VITE_LOCAL_ADMIN_PASSWORD (fichier .env.local en développement).
+ * En production (Supabase configuré), cette variable n'est pas utilisée.
  *
  * PERSISTANCE :
- * Les données (produits, catégories, réglages) sont enregistrées dans le
- * navigateur (localStorage / IndexedDB). Elles sont propres à CHAQUE
- * navigateur et CHAQUE appareil : une modification faite ici n'apparaît
- * pas automatiquement chez d'autres visiteurs ou sur un autre appareil.
- * Utilisez l'export/import JSON dans l'admin pour transférer le catalogue.
+ * Avec Supabase, le catalogue et les réglages sont stockés dans la base.
+ * En mode local, les données restent dans le navigateur (localStorage / IndexedDB).
  */
 export const ADMIN_CONFIG = {
   username: 'admin',
-  password: 'ChicStore@2026',
+  password: (import.meta.env.VITE_LOCAL_ADMIN_PASSWORD as string | undefined) ?? '',
 };
 
 export const BRAND = {
