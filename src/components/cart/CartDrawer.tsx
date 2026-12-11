@@ -25,23 +25,22 @@ export function CartDrawer() {
     const message = buildOrderMessage(items, form, settings.storeName);
     // Record the order in Supabase (guest insert allowed by RLS); WhatsApp stays the confirmation channel.
     if (isSupabaseConfigured) {
-      const { data: order, error: orderError } = await supabase
-        .from('orders')
-        .insert({
-          customer_name: form.name.trim(),
-          phone: form.phone.trim(),
-          city: form.city.trim(),
-          address: form.address.trim(),
-          note: form.note.trim() || null,
-          total: subtotal,
-          status: 'pending',
-        })
-        .select('id')
-        .maybeSingle();
-      if (!orderError && order) {
-        await supabase.from('order_items').insert(
+      // Id généré côté client : évite un SELECT après INSERT (non autorisé pour le rôle anon).
+      const orderId = crypto.randomUUID();
+      const { error: orderError } = await supabase.from('orders').insert({
+        id: orderId,
+        customer_name: form.name.trim(),
+        phone: form.phone.trim(),
+        city: form.city.trim(),
+        address: form.address.trim(),
+        note: form.note.trim() || null,
+        total: subtotal,
+        status: 'pending',
+      });
+      if (!orderError) {
+        const { error: itemsError } = await supabase.from('order_items').insert(
           items.map((i) => ({
-            order_id: order.id,
+            order_id: orderId,
             product_name: i.name,
             size: i.size || null,
             color: i.color || null,
@@ -49,7 +48,8 @@ export function CartDrawer() {
             unit_price: i.price,
           }))
         );
-      } else if (orderError) {
+        if (itemsError) console.warn('[LA CHIC STORE] Articles non enregistrés :', itemsError.message);
+      } else {
         console.warn('[LA CHIC STORE] Commande non enregistrée :', orderError.message);
       }
     }
