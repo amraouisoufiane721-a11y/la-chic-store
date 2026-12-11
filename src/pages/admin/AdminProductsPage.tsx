@@ -13,6 +13,13 @@ export function AdminProductsPage() {
   const [query, setQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [toDelete, setToDelete] = useState<Product | null>(null);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // Affiche le message seulement après confirmation de la base.
+  const run = async (op: Promise<{ ok: boolean; error?: string }>, success: string) => {
+    const result = await op;
+    setNotice(result.ok ? { ok: true, text: success } : { ok: false, text: result.error ?? 'Opération impossible.' });
+  };
 
   useEffect(() => {
     document.title = 'Produits — Admin LA CHIC STORE';
@@ -26,6 +33,14 @@ export function AdminProductsPage() {
 
   return (
     <div>
+      {notice && (
+        <p
+          className={`mb-6 border px-4 py-3 text-sm font-semibold ${notice.ok ? 'border-success/30 bg-success/10 text-success' : 'border-error/30 bg-error/10 text-error'}`}
+          role={notice.ok ? 'status' : 'alert'}
+        >
+          {notice.text}
+        </p>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="heading-serif text-3xl text-ink">Produits</h1>
@@ -120,7 +135,7 @@ export function AdminProductsPage() {
                     </td>
                     <td className="px-5 py-3.5">
                       <button
-                        onClick={() => updateProduct(p.id, { published: !p.published })}
+                        onClick={() => run(updateProduct(p.id, { published: !p.published }), 'Visibilité mise à jour.')}
                         className={`flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest transition ${
                           p.published ? 'text-success' : 'text-ink-muted'
                         }`}
@@ -140,7 +155,7 @@ export function AdminProductsPage() {
                           <Pencil size={15} />
                         </Link>
                         <button
-                          onClick={() => duplicateProduct(p.id)}
+                          onClick={() => run(duplicateProduct(p.id), 'Produit dupliqué.')}
                           aria-label={`Dupliquer ${p.name}`}
                           className="flex h-9 w-9 items-center justify-center text-ink-muted transition hover:bg-beige-light hover:text-ink"
                         >
@@ -170,7 +185,7 @@ export function AdminProductsPage() {
         confirmLabel="Supprimer"
         danger
         onConfirm={() => {
-          if (toDelete) deleteProduct(toDelete.id);
+          if (toDelete) run(deleteProduct(toDelete.id), 'Produit supprimé.');
           setToDelete(null);
         }}
         onCancel={() => setToDelete(null)}

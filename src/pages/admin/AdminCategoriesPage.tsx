@@ -59,20 +59,25 @@ export function AdminCategoriesPage() {
     }
   };
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return setError('Le nom de la catégorie est obligatoire.');
-    if (editing) updateCategory(editing.id, { name: name.trim(), slug: slugify(name), image: image ?? undefined });
-    else addCategory({ name: name.trim(), image: image ?? undefined });
+    const result = editing
+      ? await updateCategory(editing.id, { name: name.trim(), slug: slugify(name), image: image ?? undefined })
+      : await addCategory({ name: name.trim(), image: image ?? undefined });
+    if (!result.ok) return setError(result.error);
     close();
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!toDelete) return;
-    const result = deleteCategory(toDelete.id);
+    const result = await deleteCategory(toDelete.id);
     setToDelete(null);
     if (!result.ok) {
-      setError(`Impossible : ${result.productCount} produit(s) utilisent encore cette catégorie. Déplacez-les d'abord.`);
+      setError(
+        result.error ??
+          `Impossible : ${result.productCount} produit(s) utilisent encore cette catégorie. Déplacez-les d'abord.`
+      );
     }
   };
 

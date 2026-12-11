@@ -20,6 +20,7 @@ export function AdminSettingsPage() {
   const [saved, setSaved] = useState(false);
   const [confirmReset, setConfirmReset] = useState<'demo' | 'settings' | null>(null);
   const [importError, setImportError] = useState('');
+  const [importOk, setImportOk] = useState('');
   const importRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -61,6 +62,7 @@ export function AdminSettingsPage() {
   const importJson = async (file: File | undefined) => {
     if (!file) return;
     setImportError('');
+    setImportOk('');
     try {
       const text = await file.text();
       const data = JSON.parse(text) as BackupFile;
@@ -88,7 +90,17 @@ export function AdminSettingsPage() {
         ...c,
         image: c.image && c.image.startsWith('idb:') && refMap.has(c.image) ? refMap.get(c.image) : c.image,
       }));
-      importCatalog(mappedProducts, mappedCategories);
+      const result = await importCatalog(mappedProducts, mappedCategories);
+      if (result.ok && result.data) {
+        setImportOk(
+          `Catalogue enregistré en base : ${result.data.products} produit(s), ${result.data.categories} catégorie(s).` +
+            (result.data.unlinkedProducts > 0
+              ? ` Attention : ${result.data.unlinkedProducts} produit(s) sans catégorie reconnue.`
+              : '')
+        );
+      } else if (!result.ok) {
+        setImportError(result.error);
+      }
     } catch {
       setImportError('Fichier de sauvegarde invalide ou corrompu. Vérifiez le format JSON.');
     }
@@ -173,6 +185,11 @@ export function AdminSettingsPage() {
             {importError}
           </p>
         )}
+        {importOk && (
+          <p className="mt-4 border border-success/30 bg-success/10 px-4 py-3 text-sm font-semibold text-success" role="status">
+            {importOk}
+          </p>
+        )}
       </section>
 
       {/* Danger zone */}
@@ -212,7 +229,14 @@ export function AdminSettingsPage() {
         confirmLabel="Réinitialiser"
         danger
         onConfirm={() => {
-          if (confirmReset === 'demo') resetToDemo();
+          if (confirmReset === 'demo') {
+            setImportError('');
+            setImportOk('');
+            void resetToDemo().then((r) => {
+              if (r.ok) setImportOk('Catalogue réinitialisé et enregistré en base.');
+              else setImportError(r.error);
+            });
+          }
           if (confirmReset === 'settings') resetSettings();
           setConfirmReset(null);
         }}

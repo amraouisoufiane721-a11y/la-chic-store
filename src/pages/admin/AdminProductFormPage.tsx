@@ -122,7 +122,7 @@ export function AdminProductFormPage() {
     setImages((prev) => [ref, ...prev.filter((r) => r !== ref)]);
   };
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) return setError('Le nom du produit est obligatoire.');
     const price = Number(form.price);
@@ -150,13 +150,14 @@ export function AdminProductFormPage() {
       slug: slugify(form.name),
     };
 
-    if (editing) {
-      updateProduct(editing.id, payload);
-      navigate('/admin/produits');
-    } else {
-      addProduct(payload);
-      navigate('/admin/produits');
+    const result = editing
+      ? await updateProduct(editing.id, payload)
+      : await addProduct(payload);
+    if (!result.ok) {
+      setError(result.error);
+      return;
     }
+    navigate('/admin/produits');
   };
 
   const closeCheck = () => {
