@@ -28,7 +28,7 @@ export function AdminRolesPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    document.title = 'Accès — Admin LA CHIC STORE';
+    document.title = 'Accès — Admin Codexweb';
   }, []);
 
   const load = async () => {

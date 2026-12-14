@@ -8,7 +8,7 @@ export function ContactPage() {
   const { settings } = useSettings();
 
   useEffect(() => {
-    document.title = 'Contact — LA CHIC STORE';
+    document.title = 'Contact — Codexweb';
   }, []);
 
   const waLink = simpleWhatsAppLink(
@@ -47,7 +47,7 @@ export function ContactPage() {
               <h2 className="font-display text-lg font-bold uppercase tracking-widest text-ink">WhatsApp</h2>
               <p className="text-sm text-ink-muted">Le plus rapide — commandes et conseils.</p>
               <span className="mt-auto font-display text-base font-semibold text-ink transition group-hover:text-success">
-                +212 6 15 61 44 51
+                +212 754 742 680
               </span>
             </a>
           </Reveal>
@@ -60,30 +60,30 @@ export function ContactPage() {
               </span>
               <h2 className="font-display text-lg font-bold uppercase tracking-widest text-ink">Réseaux</h2>
               <div className="space-y-3 text-sm">
-                <a
+                {settings.instagramUrl && (<a
                   href={settings.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2.5 text-ink-muted transition hover:text-gold-dark"
                 >
                   <Instagram size={15} /> {settings.instagramHandle}
-                </a>
-                <a
+                </a>)}
+                {settings.facebookUrl && (<a
                   href={settings.facebookUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2.5 text-ink-muted transition hover:text-gold-dark"
                 >
                   <Facebook size={15} /> Chic Store
-                </a>
-                <a
+                </a>)}
+                {settings.threadsUrl && (<a
                   href={settings.threadsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2.5 text-ink-muted transition hover:text-gold-dark"
                 >
                   <AtSign size={15} /> {settings.instagramHandle}
-                </a>
+                </a>)}
               </div>
             </div>
           </Reveal>
@@ -143,8 +143,7 @@ export function ContactPage() {
                   Horaires d'ouverture
                 </h3>
                 <p className="mt-2 text-sm text-ink-muted">
-                  Ouvert tous les jours — passez nous voir à Massira 1, Béni Mellal. Horaires
-                  détaillés disponibles sur WhatsApp.
+                  Pour toute question, écrivez-nous sur WhatsApp.
                 </p>
               </div>
             </div>

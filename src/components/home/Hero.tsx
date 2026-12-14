@@ -32,7 +32,7 @@ export function Hero() {
             className="mb-6 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-ultra text-gold"
           >
             <span className="h-px w-10 bg-gold" />
-            {settings.storeName} · Béni Mellal
+            {settings.storeName}
           </motion.p>
 
           <motion.h1
@@ -53,7 +53,7 @@ export function Hero() {
             className="mt-7 max-w-md text-base leading-relaxed text-ivory/70 md:text-lg"
           >
             Pièces premium sélectionnées pour la génération qui ose. Boutique physique à
-            Massira 1, livraison dans tout le Maroc.
+            Livraison dans tout le Maroc.
           </motion.p>
 
           <motion.div

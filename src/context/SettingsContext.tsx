@@ -90,7 +90,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         .update(toDb(patch))
         .eq('id', 1)
         .then(({ error }) => {
-          if (error) console.warn('[LA CHIC STORE] Sauvegarde des réglages impossible :', error.message);
+          if (error) console.warn('[Codexweb] Sauvegarde des réglages impossible :', error.message);
         });
     }
   }, []);

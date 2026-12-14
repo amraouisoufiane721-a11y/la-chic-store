@@ -25,7 +25,7 @@ export function AdminSettingsPage() {
   const importRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    document.title = 'Réglages — Admin LA CHIC STORE';
+    document.title = 'Réglages — Admin Codexweb';
   }, []);
 
   const save = (e: React.FormEvent) => {
@@ -54,7 +54,7 @@ export function AdminSettingsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `la-chic-store-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `codexweb-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
     logActivity('Sauvegarde JSON exportée');
@@ -125,7 +125,7 @@ export function AdminSettingsPage() {
 
         <section className="space-y-5 border border-ink/10 bg-white p-6">
           <h2 className="font-display text-sm font-bold uppercase tracking-widest text-ink">Contact & réseaux</h2>
-          <SettingField label="Numéro WhatsApp (format international sans +)" value={settings.whatsappNumber} onChange={(v) => updateSettings({ whatsappNumber: v.replace(/[^0-9]/g, '') })} placeholder="212615614451" />
+          <SettingField label="Numéro WhatsApp (format international sans +)" value={settings.whatsappNumber} onChange={(v) => updateSettings({ whatsappNumber: v.replace(/[^0-9]/g, '') })} placeholder="212754742680" />
           <div className="grid gap-5 sm:grid-cols-2">
             <SettingField label="Lien Instagram" value={settings.instagramUrl} onChange={(v) => updateSettings({ instagramUrl: v })} />
             <SettingField label="Pseudo Instagram" value={settings.instagramHandle} onChange={(v) => updateSettings({ instagramHandle: v })} />

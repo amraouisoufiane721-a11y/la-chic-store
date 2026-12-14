@@ -1,5 +1,5 @@
 /**
- * LA CHIC STORE — Configuration centrale
+ * Codexweb — Configuration centrale
  * ----------------------------------------
  * Identifiants admin du MODE LOCAL uniquement (sans Supabase).
  * Le mot de passe n'est PAS écrit dans le code : il vient de la variable
@@ -16,18 +16,18 @@ export const ADMIN_CONFIG = {
 };
 
 export const BRAND = {
-  name: 'LA CHIC STORE',
-  tagline: 'Mode masculine moderne — Béni Mellal',
-  city: 'Béni Mellal',
-  address: 'Massira 1, Béni Mellal, Maroc',
-  whatsappNumber: '212615614451',
-  whatsappDisplay: '+212 6 15 61 44 51',
-  instagramHandle: '@chic.store.style',
-  instagramUrl: 'https://instagram.com/chic.store.style',
-  facebookUrl: 'https://facebook.com',
-  threadsUrl: 'https://threads.net/chic.store.style',
-  mapsUrl: 'https://maps.app.goo.gl/3XVgJnMXTtFnQBGU7',
-  followersLabel: '19.2K',
+  name: 'Codexweb',
+  tagline: 'Codexweb',
+  city: '',
+  address: '',
+  whatsappNumber: '212754742680',
+  whatsappDisplay: '+212 754 742 680',
+  instagramHandle: '@codex.webdev',
+  instagramUrl: 'https://www.instagram.com/codex.webdev/',
+  facebookUrl: '',
+  threadsUrl: '',
+  mapsUrl: '',
+  followersLabel: '',
   deliveryInfo:
     'Livraison disponible dans tout le Maroc — paiement à la livraison.',
   currency: 'MAD',

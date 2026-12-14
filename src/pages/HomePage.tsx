@@ -9,7 +9,7 @@ import { BRAND } from '@/lib/config';
 
 export function HomePage() {
   useEffect(() => {
-    document.title = `${BRAND.name} — Mode masculine premium | Béni Mellal`;
+    document.title = `${BRAND.name} — Mode masculine premium`;
   }, []);
 
   return (

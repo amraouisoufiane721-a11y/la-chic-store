@@ -68,16 +68,13 @@ export function Navbar() {
       }`}
     >
       <div className="container-lux flex h-16 items-center justify-between gap-4 md:h-20">
-        <Link to="/" className="flex items-center gap-3" aria-label="LA CHIC STORE — Accueil">
+        <Link to="/" className="flex items-center gap-3" aria-label="Codexweb — Accueil">
           <span className="flex h-10 w-10 items-center justify-center bg-ink-deep font-serif text-sm text-gold">
-            LC
+            CW
           </span>
           <span className="hidden flex-col leading-tight sm:flex">
             <span className="font-display text-sm font-black uppercase tracking-[0.18em] text-ink">
               {settings.storeName}
-            </span>
-            <span className="text-[10px] uppercase tracking-widest2 text-ink-muted">
-              Béni Mellal
             </span>
           </span>
         </Link>
@@ -100,7 +97,7 @@ export function Navbar() {
 
         <div className="flex items-center gap-1">
           <a
-            href={simpleWhatsAppLink(settings.whatsappNumber, 'Bonjour LA CHIC STORE !')}
+            href={simpleWhatsAppLink(settings.whatsappNumber, 'Bonjour Codexweb !')}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Nous contacter sur WhatsApp"
@@ -108,7 +105,7 @@ export function Navbar() {
           >
             <Phone size={18} />
           </a>
-          <a
+          {settings.instagramUrl && (<a
             href={settings.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -116,7 +113,7 @@ export function Navbar() {
             className="hidden h-10 w-10 items-center justify-center rounded-full text-ink transition hover:bg-ink/5 hover:text-gold-dark sm:flex"
           >
             <Instagram size={18} />
-          </a>
+          </a>)}
           <button
             onClick={openCart}
             aria-label={`Panier (${count} articles)`}
@@ -171,7 +168,7 @@ export function Navbar() {
                 </motion.div>
               ))}
               <div className="mt-2 flex gap-3 px-4 pb-2">
-                <a
+                {settings.instagramUrl && (<a
                   href={settings.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -179,8 +176,8 @@ export function Navbar() {
                   className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 text-ink"
                 >
                   <Instagram size={18} />
-                </a>
-                <a
+                </a>)}
+                {settings.facebookUrl && (<a
                   href={settings.facebookUrl}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -188,9 +185,9 @@ export function Navbar() {
                   className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 text-ink"
                 >
                   <Facebook size={18} />
-                </a>
+                </a>)}
                 <a
-                  href={simpleWhatsAppLink(settings.whatsappNumber, 'Bonjour LA CHIC STORE !')}
+                  href={simpleWhatsAppLink(settings.whatsappNumber, 'Bonjour Codexweb !')}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="WhatsApp"

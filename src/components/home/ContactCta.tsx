@@ -62,8 +62,7 @@ export function ContactCta() {
           <div className="mx-auto mt-14 grid max-w-3xl grid-cols-1 gap-6 sm:grid-cols-3">
             {[
               { icon: Truck, label: 'Livraison', text: 'Partout au Maroc' },
-              { icon: MapPin, label: 'Boutique', text: 'Massira 1, Béni Mellal' },
-              { icon: MessageCircle, label: 'WhatsApp', text: '+212 6 15 61 44 51' },
+              { icon: MessageCircle, label: 'WhatsApp', text: '+212 754 742 680' },
             ].map(({ icon: Icon, label, text }) => (
               <div key={label} className="flex flex-col items-center gap-2">
                 <Icon size={20} className="text-gold" />

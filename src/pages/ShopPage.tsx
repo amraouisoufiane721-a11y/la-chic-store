@@ -25,7 +25,7 @@ export function ShopPage() {
   const activeCategory = categories.find((c) => c.slug === activeSlug) ?? null;
 
   useEffect(() => {
-    document.title = 'Boutique — LA CHIC STORE';
+    document.title = 'Boutique — Codexweb';
   }, []);
 
   const filtered = useMemo(() => {

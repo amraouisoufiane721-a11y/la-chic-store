@@ -1,5 +1,5 @@
 -- ============================================================
--- LA CHIC STORE — Complete migration for project fxfgkxmunsbfhyafzkkh
+-- Codexweb — Complete migration for project fxfgkxmunsbfhyafzkkh
 -- Run this ONCE in: Supabase Dashboard → SQL Editor → New query
 -- Safe to re-run (idempotent). No destructive operations.
 -- ============================================================
@@ -63,17 +63,17 @@ CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
 -- Single-row store settings (id forced to 1)
 CREATE TABLE IF NOT EXISTS store_settings (
   id integer PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  store_name text NOT NULL DEFAULT 'LA CHIC STORE',
-  whatsapp_number text NOT NULL DEFAULT '212615614451',
-  instagram_url text NOT NULL DEFAULT 'https://instagram.com/chic.store.style',
-  facebook_url text NOT NULL DEFAULT 'https://facebook.com',
-  threads_url text NOT NULL DEFAULT 'https://threads.net/chic.store.style',
-  instagram_handle text NOT NULL DEFAULT '@chic.store.style',
-  address text NOT NULL DEFAULT 'Massira 1, Béni Mellal, Maroc',
+  store_name text NOT NULL DEFAULT 'Codexweb',
+  whatsapp_number text NOT NULL DEFAULT '212754742680',
+  instagram_url text NOT NULL DEFAULT '',
+  facebook_url text NOT NULL DEFAULT '',
+  threads_url text NOT NULL DEFAULT '',
+  instagram_handle text NOT NULL DEFAULT '',
+  address text NOT NULL DEFAULT '',
   maps_url text NOT NULL DEFAULT 'https://maps.app.goo.gl/3XVgJnMXTtFnQBGU7',
   delivery_info text NOT NULL DEFAULT 'Livraison disponible dans tout le Maroc — paiement à la livraison.',
   announcement_text text NOT NULL DEFAULT 'Livraison dans tout le Maroc — Commandez directement via WhatsApp',
-  followers_label text NOT NULL DEFAULT '19.2K',
+  followers_label text NOT NULL DEFAULT '',
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 

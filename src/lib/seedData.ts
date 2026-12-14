@@ -237,7 +237,7 @@ export const SEED_PRODUCTS: Product[] = [
     price: 89,
     discountPrice: null,
     description:
-      "Casquette 6 panneaux, broderie LA CHIC ton sur ton. Taille ajustable métal. La touche finale qui complète toute silhouette streetwear.",
+      "Casquette 6 panneaux, broderie Codexweb ton sur ton. Taille ajustable métal. La touche finale qui complète toute silhouette streetwear.",
     categoryId: 'cat_access',
     sizes: ['Taille unique'],
     colors: ['Noir', 'Beige'],
@@ -253,7 +253,7 @@ export const SEED_PRODUCTS: Product[] = [
 
 /** Instagram-style brand gallery on the homepage (editorial atmosphere). */
 export const GALLERY_IMAGES = [
-  { src: P('17086263'), alt: 'Style urbain — LA CHIC STORE' },
+  { src: P('17086263'), alt: 'Style urbain — Codexweb' },
   { src: P('18758192'), alt: 'Look casual chic' },
   { src: P('7596631'), alt: 'Mode au Maroc' },
   { src: P('5274322'), alt: 'Détails et accessoires' },

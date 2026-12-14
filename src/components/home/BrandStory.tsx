@@ -1,4 +1,4 @@
-import { MapPin, MessageCircle, Star, Truck } from 'lucide-react';
+import { MessageCircle, Star, Truck } from 'lucide-react';
 import { Reveal } from '../ui/Section';
 import { ButtonLink } from '../ui/Button';
 import { Img } from '../ui/Img';
@@ -14,12 +14,12 @@ export function BrandStory() {
           <div className="grid grid-cols-2 gap-4">
             <Img
               src="https://images.pexels.com/photos/6897986/pexels-photo-6897986.jpeg?auto=compress&cs=tinysrgb&w=600&h=800&fit=crop"
-              alt="LA CHIC STORE — mode au Maroc"
+              alt="Codexweb — mode au Maroc"
               className="aspect-[3/4] w-full rounded-lg object-cover"
             />
             <Img
               src="https://images.pexels.com/photos/7596631/pexels-photo-7596631.jpeg?auto=compress&cs=tinysrgb&w=600&h=800&fit=crop"
-              alt="LA CHIC STORE — streetwear premium"
+              alt="Codexweb — streetwear premium"
               className="mt-10 aspect-[3/4] w-full rounded-lg object-cover"
             />
           </div>
@@ -41,12 +41,11 @@ export function BrandStory() {
             <h2 className="heading-serif text-3xl leading-tight text-ink md:text-5xl">
               Une boutique née à
               <br />
-              Béni Mellal
             </h2>
           </Reveal>
           <Reveal delay={0.1}>
             <p className="mt-7 text-base leading-relaxed text-ink-muted">
-              {settings.storeName} est né d'une conviction simple : le style n'a pas besoin d'être compliqué. Depuis notre boutique à Massira 1, nous sélectionnons des
+              {settings.storeName} est né d'une conviction simple : le style n'a pas besoin d'être compliqué. Nous sélectionnons des
               pièces streetwear et mode masculine qui allient qualité, confort et attitude.
             </p>
             <p className="mt-4 text-base leading-relaxed text-ink-muted">
@@ -58,7 +57,6 @@ export function BrandStory() {
           <Reveal delay={0.2}>
             <ul className="mt-9 space-y-4">
               {[
-                { icon: MapPin, text: 'Boutique physique à Massira 1, Béni Mellal' },
                 { icon: Truck, text: 'Livraison dans tout le Maroc, paiement à la livraison' },
                 { icon: Star, text: 'Sélection premium vérifiée en personne' },
                 { icon: MessageCircle, text: 'Commande simple et directe via WhatsApp' },

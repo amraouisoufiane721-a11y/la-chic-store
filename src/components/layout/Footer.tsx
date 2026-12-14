@@ -22,11 +22,10 @@ export function Footer() {
             </span>
           </div>
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-ivory/60">
-            Mode masculine moderne et streetwear premium. Boutique physique à Béni Mellal,
-            livraison dans tout le Maroc.
+            Mode masculine moderne et streetwear premium. livraison dans tout le Maroc.
           </p>
           <div className="mt-6 flex gap-3">
-            <a
+            {settings.instagramUrl && (<a
               href={settings.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -34,8 +33,8 @@ export function Footer() {
               className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/20 transition hover:border-gold hover:text-gold"
             >
               <Instagram size={17} />
-            </a>
-            <a
+            </a>)}
+            {settings.facebookUrl && (<a
               href={settings.facebookUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -43,8 +42,8 @@ export function Footer() {
               className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/20 transition hover:border-gold hover:text-gold"
             >
               <Facebook size={17} />
-            </a>
-            <a
+            </a>)}
+            {settings.threadsUrl && (<a
               href={settings.threadsUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -52,9 +51,9 @@ export function Footer() {
               className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/20 transition hover:border-gold hover:text-gold"
             >
               <AtSign size={17} />
-            </a>
+            </a>)}
             <a
-              href={simpleWhatsAppLink(settings.whatsappNumber, 'Bonjour LA CHIC STORE !')}
+              href={simpleWhatsAppLink(settings.whatsappNumber, 'Bonjour Codexweb !')}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="WhatsApp"
@@ -104,12 +103,12 @@ export function Footer() {
             <li className="flex items-start gap-3 text-ivory/70">
               <Phone size={16} className="mt-0.5 shrink-0 text-gold" />
               <a
-                href={simpleWhatsAppLink(settings.whatsappNumber, 'Bonjour LA CHIC STORE !')}
+                href={simpleWhatsAppLink(settings.whatsappNumber, 'Bonjour Codexweb !')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition hover:text-gold"
               >
-                +212 6 15 61 44 51
+                +212 754 742 680
               </a>
             </li>
             <li className="flex items-start gap-3 text-ivory/70">
@@ -124,7 +123,7 @@ export function Footer() {
         <div className="container-lux flex flex-col items-center justify-between gap-3 py-6 text-[11px] uppercase tracking-widest text-ivory/40 sm:flex-row">
           <p>© {year} {settings.storeName} — Tous droits réservés</p>
           <p>
-            {settings.instagramHandle} · Béni Mellal, Maroc
+            {settings.instagramHandle}
           </p>
         </div>
       </div>

@@ -5,7 +5,7 @@ const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
 if (!url || !key) {
   console.warn(
-    '[LA CHIC STORE] Variables VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY manquantes — ' +
+    '[Codexweb] Variables VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY manquantes — ' +
       'la boutique fonctionne en mode local (localStorage).'
   );
 }

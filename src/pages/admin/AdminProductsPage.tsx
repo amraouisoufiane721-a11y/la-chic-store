@@ -22,7 +22,7 @@ export function AdminProductsPage() {
   };
 
   useEffect(() => {
-    document.title = 'Produits — Admin LA CHIC STORE';
+    document.title = 'Produits — Admin Codexweb';
   }, []);
 
   const filtered = products.filter((p) => {

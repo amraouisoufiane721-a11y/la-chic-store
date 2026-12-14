@@ -9,7 +9,7 @@ export function AboutPage() {
   const { settings } = useSettings();
 
   useEffect(() => {
-    document.title = 'À propos — LA CHIC STORE';
+    document.title = 'À propos — Codexweb';
   }, []);
 
   return (
@@ -23,7 +23,7 @@ export function AboutPage() {
               Le style, sans détour
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-ivory/65">
-              {settings.storeName} — boutique de mode masculine moderne au cœur de Béni Mellal.
+              {settings.storeName} — boutique de mode masculine moderne pour l'homme moderne.
               Une sélection pointue, des vrais conseils, et des pièces qui durent.
             </p>
           </Reveal>
@@ -37,12 +37,12 @@ export function AboutPage() {
             <div className="grid grid-cols-2 gap-4">
               <Img
                 src="https://images.pexels.com/photos/17086263/pexels-photo-17086263.jpeg?auto=compress&cs=tinysrgb&w=600&h=800&fit=crop"
-                alt="LA CHIC STORE — look urbain"
+                alt="Codexweb — look urbain"
                 className="aspect-[3/4] w-full rounded-lg object-cover"
               />
               <Img
                 src="https://images.pexels.com/photos/17459735/pexels-photo-17459735.jpeg?auto=compress&cs=tinysrgb&w=600&h=800&fit=crop"
-                alt="LA CHIC STORE — style street"
+                alt="Codexweb — style street"
                 className="mt-10 aspect-[3/4] w-full rounded-lg object-cover"
               />
             </div>
@@ -50,15 +50,14 @@ export function AboutPage() {
           <div>
             <Reveal>
               <h2 className="heading-serif text-3xl leading-tight text-ink md:text-4xl">
-                Née à Béni Mellal,
+                Née au Maroc,
                 <br />
                 pensée pour toute la génération
               </h2>
             </Reveal>
             <Reveal delay={0.1}>
               <p className="mt-7 text-base leading-relaxed text-ink-muted">
-                {settings.storeName} est une boutique de mode masculine indépendante installée à
-                Massira 1, Béni Mellal. Notre mission : rendre le streetwear premium accessible,
+                {settings.storeName} est une boutique de mode masculine indépendante. Notre mission : rendre le streetwear premium accessible,
                 sans compromis sur la qualité ni sur le conseil.
               </p>
               <p className="mt-4 text-base leading-relaxed text-ink-muted">
@@ -94,7 +93,7 @@ export function AboutPage() {
               {
                 icon: MapPin,
                 title: 'Boutique physique',
-                text: 'Un vrai lieu à Massira 1, Béni Mellal — venez nous voir.',
+                text: 'Écrivez-nous sur WhatsApp pour toute question.',
               },
               {
                 icon: Truck,

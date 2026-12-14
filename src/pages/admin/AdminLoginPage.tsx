@@ -36,7 +36,7 @@ export function AdminLoginPage() {
             LC
           </span>
           <h1 className="heading-serif mt-6 text-3xl text-ivory">Espace administrateur</h1>
-          <p className="mt-2 text-sm text-ivory/50">LA CHIC STORE — gestion de la boutique</p>
+          <p className="mt-2 text-sm text-ivory/50">Codexweb — gestion de la boutique</p>
         </div>
 
         <form

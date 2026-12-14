@@ -48,9 +48,9 @@ export function CartDrawer() {
             unit_price: i.price,
           }))
         );
-        if (itemsError) console.warn('[LA CHIC STORE] Articles non enregistrés :', itemsError.message);
+        if (itemsError) console.warn('[Codexweb] Articles non enregistrés :', itemsError.message);
       } else {
-        console.warn('[LA CHIC STORE] Commande non enregistrée :', orderError.message);
+        console.warn('[Codexweb] Commande non enregistrée :', orderError.message);
       }
     }
     openWhatsApp(settings.whatsappNumber, message);
@@ -138,7 +138,7 @@ export function CartDrawer() {
                     label="Ville *"
                     value={form.city}
                     onChange={(v) => setForm({ ...form, city: v })}
-                    placeholder="Ex : Béni Mellal"
+                    placeholder="Ex : votre ville"
                   />
                   <Field
                     label="Adresse de livraison *"

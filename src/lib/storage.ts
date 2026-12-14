@@ -10,7 +10,7 @@ export function readStorage<T>(key: string, fallback: T): T {
     if (parsed === null || parsed === undefined) return fallback;
     return parsed;
   } catch (error) {
-    console.warn(`[LA CHIC STORE] Données illisibles pour "${key}", valeurs par défaut utilisées.`, error);
+    console.warn(`[Codexweb] Données illisibles pour "${key}", valeurs par défaut utilisées.`, error);
     return fallback;
   }
 }
@@ -19,7 +19,7 @@ export function writeStorage<T>(key: string, value: T): void {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
   } catch (error) {
-    console.warn(`[LA CHIC STORE] Impossible d'enregistrer "${key}".`, error);
+    console.warn(`[Codexweb] Impossible d'enregistrer "${key}".`, error);
   }
 }
 

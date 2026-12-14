@@ -17,7 +17,7 @@ export function AdminDashboardPage() {
   const { products, categories, activity } = useCatalog();
 
   useEffect(() => {
-    document.title = 'Tableau de bord — Admin LA CHIC STORE';
+    document.title = 'Tableau de bord — Admin Codexweb';
   }, []);
 
   const published = products.filter((p) => p.published);

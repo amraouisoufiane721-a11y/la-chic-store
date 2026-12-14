@@ -51,7 +51,7 @@ export function ProductPage() {
     if (product) {
       setSize(product.sizes.length === 1 ? product.sizes[0] : '');
       setColor(product.colors.length === 1 ? product.colors[0] : '');
-      document.title = `${product.name} — LA CHIC STORE`;
+      document.title = `${product.name} — Codexweb`;
     }
     window.scrollTo({ top: 0 });
   }, [product]);

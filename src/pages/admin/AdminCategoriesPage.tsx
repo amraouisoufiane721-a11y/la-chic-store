@@ -20,7 +20,7 @@ export function AdminCategoriesPage() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    document.title = 'Catégories — Admin LA CHIC STORE';
+    document.title = 'Catégories — Admin Codexweb';
   }, []);
 
   const openCreate = () => {
